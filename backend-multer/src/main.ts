@@ -9,7 +9,9 @@ async function bootstrap() {
 
   app.enableCors();
 
-  // TODO
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/uploads/',
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Login() {
@@ -90,7 +91,7 @@ export default function Login() {
             <div className="text-center mt-3">
               <p>
                 Don't have an account?{' '}
-                <a href="/auth/register">Register here</a>
+                <Link href="/auth/register">Register here</Link>
               </p>
             </div>
           </div>

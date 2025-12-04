@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 import ProtectedRoute from "../../components/ProtectedRoute";
 
@@ -12,7 +13,15 @@ function NewPostContent() {
   const { token } = useAuth();
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    // TODO
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   function removeImage() {
@@ -33,14 +42,38 @@ function NewPostContent() {
       // Upload image to S3 if selected
       if (imageFile) {
         // Get presigned URL
-        const presignedResponse = null; // TODO
+        const fileExtension = imageFile.name.split('.').pop();
+        const presignedResponse = await fetch(
+          "http://localhost:3000/s3/presigned-url",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              fileExtension,
+              contentType: imageFile.type,
+            }),
+          }
+        );
 
         if (!presignedResponse.ok) {
           throw new Error("Failed to get presigned URL");
         }
 
+        const { uploadUrl, imagePath: returnedImagePath } =
+          await presignedResponse.json();
+        imagePath = returnedImagePath;
+
         // Upload file to S3
-        const uploadResponse = null; // TODO
+        const uploadResponse = await fetch(uploadUrl, {
+          method: "PUT",
+          body: imageFile,
+          headers: {
+            "Content-Type": imageFile.type,
+          },
+        });
 
         if (!uploadResponse.ok) {
           throw new Error("Failed to upload image");
@@ -48,7 +81,17 @@ function NewPostContent() {
       }
 
       // Create post
-      const response = null; // TODO
+      const response = await fetch("http://localhost:3000/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          content,
+          imagePath,
+        }),
+      });
 
       if (response.ok) {
         router.push("/");
@@ -130,9 +173,9 @@ function NewPostContent() {
           >
             {isSubmitting ? "Creating..." : "Create Post"}
           </button>
-          <a href="/" className="btn btn-secondary">
+          <Link href="/" className="btn btn-secondary">
             Cancel
-          </a>
+          </Link>
         </div>
       </form>
     </>

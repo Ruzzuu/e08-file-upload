@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
+import { MulterModule } from '@nestjs/platform-express';
 import { UploadController } from './upload.controller';
 
 @Module({
   imports: [
-    // TODO
+    MulterModule.register({
+      dest: './uploads',
+    }),
   ],
   controllers: [UploadController],
 })

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useAuth } from "../../contexts/AuthContext";
 
 interface Author {
@@ -103,13 +104,13 @@ export default function PostDetails() {
         <h1>Post Details</h1>
         <div>
           {canModifyPost() && (
-            <a href={`/posts/${post.id}/edit`} className="btn btn-warning me-2">
+            <Link href={`/posts/${post.id}/edit`} className="btn btn-warning me-2">
               Edit
-            </a>
+            </Link>
           )}
-          <a href="/" className="btn btn-secondary">
+          <Link href="/" className="btn btn-secondary">
             Back to Posts
-          </a>
+          </Link>
         </div>
       </div>
 

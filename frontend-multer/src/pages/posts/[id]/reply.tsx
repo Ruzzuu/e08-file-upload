@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useAuth } from "../../../contexts/AuthContext";
 
 interface Author {
@@ -27,10 +28,10 @@ export default function ReplyToPost() {
   const { user, token } = useAuth();
 
   useEffect(() => {
-    // if (!user) {
-    //   router.push("/auth/login");
-    //   return;
-    // }
+    if (!user) {
+      router.push("/auth/login");
+      return;
+    }
 
     if (!postId) return;
 
@@ -55,7 +56,15 @@ export default function ReplyToPost() {
   }, [postId, router, user]);
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    // TODO
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   function removeImage() {
@@ -75,10 +84,37 @@ export default function ReplyToPost() {
 
       // Upload image if selected
       if (imageFile) {
-        const uploadResponse = null; // TODO
+        const formData = new FormData();
+        formData.append("image", imageFile);
+
+        const uploadResponse = await fetch("http://localhost:3000/upload", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error("Failed to upload image");
+        }
+
+        const uploadData = await uploadResponse.json();
+        imagePath = uploadData.imagePath;
       }
 
-      const response = null; // TODO
+      const response = await fetch("http://localhost:3000/posts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          content,
+          imagePath,
+          replyToId: postId,
+        }),
+      });
 
       if (response.ok) {
         router.push(`/posts/${postId}`);
@@ -189,9 +225,9 @@ export default function ReplyToPost() {
           >
             {isSubmitting ? "Posting..." : "Post Reply"}
           </button>
-          <a href={`/posts/${postId}`} className="btn btn-secondary">
+          <Link href={`/posts/${postId}`} className="btn btn-secondary">
             Cancel
-          </a>
+          </Link>
         </div>
       </form>
     </>

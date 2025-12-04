@@ -10,6 +10,9 @@ export class S3Controller {
   @Post('presigned-url')
   @UseGuards(JwtAuthGuard)
   async generatePresignedUrl(@Body() dto: GeneratePresignedUrlDto) {
-    // TODO
+    return this.s3Service.generatePresignedUrl(
+      dto.fileExtension,
+      dto.contentType,
+    );
   }
 }

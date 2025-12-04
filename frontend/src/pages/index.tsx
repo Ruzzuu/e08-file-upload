@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useAuth } from "../contexts/AuthContext";
 
 interface Author {
@@ -87,12 +88,12 @@ export default function Home() {
       <h1>App Posts</h1>
 
       {user ? (
-        <a href="/posts/new" className="btn btn-primary mb-3">
+        <Link href="/posts/new" className="btn btn-primary mb-3">
           Create New Post
-        </a>
+        </Link>
       ) : (
         <div className="alert alert-info mb-3">
-          <a href="/auth/login">Login</a> to create posts
+          <Link href="/auth/login">Login</Link> to create posts
         </div>
       )}
 
@@ -140,29 +141,29 @@ export default function Home() {
                         </small>
                       </div>
                     </div>
-                    <div className="mt-2">
-                      <a
+                    <div className="mt-3">
+                      <Link
                         href={`/posts/${post.id}`}
                         className="btn btn-sm btn-info me-2"
                       >
                         View
-                      </a>
+                      </Link>
                       {user && (
-                        <a
+                        <Link
                           href={`/posts/${post.id}/reply`}
                           className="btn btn-sm btn-success me-2"
                         >
                           Reply
-                        </a>
+                        </Link>
                       )}
                       {canModifyPost(post) && (
                         <>
-                          <a
+                          <Link
                             href={`/posts/${post.id}/edit`}
                             className="btn btn-sm btn-warning me-2"
                           >
                             Edit
-                          </a>
+                          </Link>
                           <button
                             className="btn btn-sm btn-danger"
                             onClick={() => handleDelete(post.id)}
@@ -202,12 +203,12 @@ export default function Home() {
                               </div>
                             )}
                             <p className="mb-0 small">
-                              <a
+                              <Link
                                 href={`/posts/${reply.id}`}
                                 className="text-dark text-decoration-none"
                               >
                                 {reply.content}
-                              </a>
+                              </Link>
                             </p>
                           </div>
                         ))}
@@ -222,9 +223,9 @@ export default function Home() {
         <div className="alert alert-info">
           <h4>No posts yet</h4>
           <p>Be the first to create a post!</p>
-          <a href="/posts/new" className="btn btn-primary">
+          <Link href="/posts/new" className="btn btn-primary">
             Create First Post
-          </a>
+          </Link>
         </div>
       )}
     </>

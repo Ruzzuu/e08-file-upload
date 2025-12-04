@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useAuth } from "../../../contexts/AuthContext";
 import ProtectedRoute from "../../../components/ProtectedRoute";
 
@@ -151,9 +152,9 @@ function EditPostContent() {
           >
             {isSubmitting ? "Updating..." : "Update Post"}
           </button>
-          <a href={`/posts/${postId}`} className="btn btn-secondary">
+          <Link href={`/posts/${postId}`} className="btn btn-secondary">
             Cancel
-          </a>
+          </Link>
         </div>
       </form>
     </>
